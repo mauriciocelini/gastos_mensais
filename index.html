@@ -6,49 +6,54 @@
 <title>Meus Gastos</title>
 <style>
   *{box-sizing:border-box;font-family:system-ui,sans-serif}
-  body{margin:0;background:#0f172a;color:#e2e8f0}
-  .wrap{max-width:820px;margin:auto;padding:16px}
-  h1{text-align:center}
-  h3{margin:0 0 12px}
-  .card{background:#1e293b;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px #0006}
-  form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  input,select,button{padding:10px;border:1px solid #334155;border-radius:8px;font-size:15px;background:#0f172a;color:#e2e8f0}
+  body{margin:0;background:radial-gradient(ellipse at top,#202020 0,#111 42%,#090909 100%);background-attachment:fixed;color:#f5f5f5;min-height:100vh}
+  .wrap{max-width:900px;margin:auto;padding:28px 20px}
+  h1{text-align:center;font-size:clamp(26px,5vw,36px);letter-spacing:-1px;margin:12px 0 26px}
+  h3{margin:0 0 16px}
+  .card{background:linear-gradient(145deg,#1b1b1b,#151515);border:1px solid #303030;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 10px 28px #0005}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  input,select,button{padding:11px 13px;border:1px solid #393939;border-radius:10px;font-size:15px;background:#101010;color:#f5f5f5}
+  input::placeholder{color:#858585}
+  input:focus,select:focus{outline:none;border-color:#aaa;box-shadow:0 0 0 3px #ffffff18}
   input::-webkit-calendar-picker-indicator{filter:invert(1)}
-  button{background:#2563eb;border:none;cursor:pointer;color:#fff}
-  button:hover{filter:brightness(1.15)}
+  button{background:#080808;border:1px solid #414141;cursor:pointer;color:#fff;font-weight:600;transition:background .18s,border-color .18s,transform .18s}
+  button:hover{background:#292929;border-color:#666}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid #f5f5f5;outline-offset:2px}
   .full{grid-column:1/-1}
   .tipo{display:flex;gap:6px}
-  .tipo button{flex:1;background:#334155}
-  .tipo button.ativo.d{background:#ef4444}
-  .tipo button.ativo.r{background:#16a34a}
+  .tipo button{flex:1;background:#111;border-color:#333}
+  .tipo button.ativo.d{background:#402020;border-color:#754040}
+  .tipo button.ativo.r{background:#1d3828;border-color:#376346}
   .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
   .resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-  .box{background:#0f172a;border-radius:10px;padding:12px;text-align:center}
-  .box small{color:#94a3b8}
+  .box{background:#101010;border:1px solid #303030;border-radius:12px;padding:14px;text-align:center}
+  .box small{color:#aaa}
   .box b{display:block;font-size:22px;margin-top:4px}
   .verde{color:#22c55e}.vermelho{color:#ef4444}
-  .uso{height:10px;background:#0f172a;border-radius:5px;margin-top:12px;overflow:hidden}
+  .uso{height:10px;background:#090909;border:1px solid #303030;border-radius:8px;margin-top:14px;overflow:hidden}
   .uso div{height:100%;background:#22c55e;transition:width .4s}
-  .info{font-size:13px;color:#94a3b8;margin-top:6px}
+  .info{font-size:13px;color:#aaa;margin-top:8px}
   table{width:100%;border-collapse:collapse}
-  td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
-  th{color:#94a3b8;font-weight:600}
+  td,th{padding:11px 10px;border-bottom:1px solid #303030;text-align:left}
+  th{color:#aaa;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  tbody tr:hover{background:#ffffff08}
   .del{background:#ef4444;padding:4px 8px}
-  .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-  .tabs button{background:#334155}
-  .tabs button.ativo{background:#2563eb}
-  .chart{display:flex;align-items:flex-end;gap:10px;height:240px;overflow-x:auto}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{background:#111;border-color:#333}
+  .tabs button.ativo{background:#f5f5f5;border-color:#f5f5f5;color:#111}
+  .chart{display:flex;align-items:flex-end;gap:12px;height:240px;overflow-x:auto;padding:12px 4px 0}
   .col{flex:1;min-width:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-  .col .v{font-size:12px;color:#94a3b8;margin-bottom:4px;white-space:nowrap}
-  .col .b{width:65%;background:linear-gradient(#3b82f6,#1d4ed8);border-radius:6px 6px 0 0;min-height:2px;transition:height .4s}
-  .col .l{font-size:12px;margin-top:6px;text-align:center;border-top:1px solid #334155;width:100%;padding-top:6px}
-  .vazio{color:#94a3b8;text-align:center;padding:20px}
-  .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px}
+  .col .v{font-size:12px;color:#aaa;margin-bottom:4px;white-space:nowrap}
+  .col .b{width:65%;background:linear-gradient(#aaa,#555);border:1px solid #bbb;border-bottom:0;border-radius:6px 6px 0 0;min-height:2px;transition:height .4s}
+  .col .l{font-size:12px;margin-top:6px;text-align:center;border-top:1px solid #393939;width:100%;padding-top:6px}
+  .vazio{color:#aaa;text-align:center;padding:20px}
+  .modal{position:fixed;inset:0;background:#000c;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
   .modal.show{display:flex}
-  .modal .card{max-width:360px;width:100%;text-align:center}
+  .modal .card{max-width:360px;width:100%;text-align:center;background:#1a1a1a}
   .acoes{display:flex;gap:8px;justify-content:center;margin-top:16px}
-  .cinza{background:#475569}
-  @media(max-width:560px){.resumo{grid-template-columns:1fr}td,th{font-size:13px;padding:6px}}
+  .cinza{background:#333;border-color:#555}
+  @media(max-width:560px){.wrap{padding:18px 12px}.card{padding:16px}.resumo{grid-template-columns:1fr}td,th{font-size:12px;padding:8px 5px}.tabs button{font-size:13px;padding:9px}}
 </style>
 </head>
 <body>
@@ -132,7 +137,7 @@ function setTipo(t){
   $('tR').classList.toggle('ativo', t==='receita');
   $('cat').innerHTML = CATS[t].map(c=>`<option>${c}</option>`).join('');
   $('btnAdd').textContent = t==='despesa' ? 'Adicionar despesa' : 'Adicionar receita';
-  $('btnAdd').style.background = t==='despesa' ? '#ef4444' : '#16a34a';
+  $('btnAdd').style.background = '#080808';
 }
 
 function salvar(){ localStorage.setItem('gastos', JSON.stringify(itens)); render(); }
