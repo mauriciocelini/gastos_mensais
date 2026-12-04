@@ -30,15 +30,15 @@
   .box{background:#101010;border:1px solid #303030;border-radius:12px;padding:14px;text-align:center}
   .box small{color:#aaa}
   .box b{display:block;font-size:22px;margin-top:4px}
-  .verde{color:#22c55e}.vermelho{color:#ef4444}
+  .verde{color:#51d49a}.vermelho{color:#ff7777}
   .uso{height:10px;background:#090909;border:1px solid #303030;border-radius:8px;margin-top:14px;overflow:hidden}
-  .uso div{height:100%;background:#22c55e;transition:width .4s}
+  .uso div{height:100%;background:#51d49a;transition:width .4s}
   .info{font-size:13px;color:#aaa;margin-top:8px}
   table{width:100%;border-collapse:collapse}
   td,th{padding:11px 10px;border-bottom:1px solid #303030;text-align:left}
   th{color:#aaa;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
   tbody tr:hover{background:#ffffff08}
-  .del{background:#ef4444;padding:4px 8px}
+  .del{background:#ff7777;padding:4px 8px}
   .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
   .tabs button{background:#111;border-color:#333}
   .tabs button.ativo{background:#f5f5f5;border-color:#f5f5f5;color:#111}
@@ -63,7 +63,30 @@
   h1{font-weight:750}
   input,select{background:#101513;border-color:#38423e}
   .card:nth-child(2){border-top:2px solid #2d6659}
-  @media(max-width:560px){.wrap{padding:18px 12px}.card{padding:16px}.resumo{grid-template-columns:1fr}td,th{font-size:12px;padding:8px 5px}.tabs button{font-size:13px;padding:9px}}
+  body{background:radial-gradient(ellipse at 50% -20%,#20372c 0,transparent 48%),#0c1210;color:#edf5ef}
+  .card{background:linear-gradient(145deg,#17221c,#121a16);border-color:#28372f;box-shadow:0 12px 35px #0002}
+  input,select{background:#111a15;border-color:#28372f;color:#edf5ef}
+  input:focus,select:focus{border-color:#51d49a;box-shadow:0 0 0 3px #51d49a20}
+  button{background:#111a15;border-color:#28372f;color:#edf5ef}
+  button:hover{background:#1d392c;border-color:#4c6959}
+  button:focus-visible{outline-color:#51d49a}
+  .tipo button,.tabs button{background:#111a15;border-color:#28372f}
+  .tipo button.ativo.d{background:#462626;border-color:#a34f4f}
+  .tipo button.ativo.r,.tabs button.ativo{background:#1d392c;border-color:#51d49a;color:#edf5ef}
+  .box{background:#131c18;border-color:#28372f}
+  .box small,.info,.col .v,.vazio{color:#91a198}
+  .verde{color:#51d49a}.vermelho{color:#ff7777}
+  .uso{background:#0d1511;border-color:#28372f}.uso div{background:#51d49a}
+  td,th{border-color:#28372f}th{color:#91a198}
+  tbody tr:hover{background:#ffffff08}
+  .del{background:#b84d4d;border-color:#b84d4d;color:#fff}
+  .col .b{background:linear-gradient(#51d49a,#26855d);border-color:#51d49a}
+  .col .l{border-color:#28372f}
+  .modal{background:#030806c9}.modal .card{background:#17221c;border-color:#28372f}
+  .cinza{background:#28372f;border-color:#405247}
+  .painel-link,.acoes-dados button{background:#1d392c;border-color:#376b56;color:#e8fff0}
+  .painel-link:hover,.acoes-dados button:hover{background:#20503c;border-color:#51a879}
+  .card:nth-child(2){border-top-color:#51d49a}  @media(max-width:560px){.wrap{padding:18px 12px}.card{padding:16px}.resumo{grid-template-columns:1fr}td,th{font-size:12px;padding:8px 5px}.tabs button{font-size:13px;padding:9px}}
 </style>
 </head>
 <body>
@@ -188,7 +211,7 @@ function render(){
 
   const uso = rec ? desp/rec*100 : (desp ? 100 : 0);
   $('usoBar').style.width = Math.min(uso,100) + '%';
-  $('usoBar').style.background = uso > 90 ? '#ef4444' : uso > 70 ? '#f59e0b' : '#22c55e';
+  $('usoBar').style.background = uso > 90 ? '#ff7777' : uso > 70 ? '#f5c56b' : '#51d49a';
   $('usoTxt').textContent = rec ? `Você já usou ${uso.toFixed(0)}% das receitas do mês.` : 'Adicione receitas para acompanhar seu saldo.';
 
   // Gráfico de barras
