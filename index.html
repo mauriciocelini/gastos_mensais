@@ -53,11 +53,15 @@
   .modal .card{max-width:360px;width:100%;text-align:center;background:#1a1a1a}
   .acoes{display:flex;gap:8px;justify-content:center;margin-top:16px}
   .cinza{background:#333;border-color:#555}
+  .painel-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid #376b56;border-radius:10px;background:#173b2d;color:#e8fff0;text-decoration:none;font-size:14px;font-weight:650;white-space:nowrap}
+  .painel-link:hover{background:#20503c;border-color:#51a879}
   .acoes-dados{display:flex;gap:8px;flex-wrap:wrap}
   .acoes-dados button{background:#173b34;border-color:#2d6659}
   .status-importacao{margin-top:10px;color:#aaa;font-size:13px}
   .wrap{max-width:1040px}
-  .card{border-color:#303a36}\n  h1{font-weight:750}\n  input,select{background:#101513;border-color:#38423e}
+  .card{border-color:#303a36}
+  h1{font-weight:750}
+  input,select{background:#101513;border-color:#38423e}
   .card:nth-child(2){border-top:2px solid #2d6659}
   @media(max-width:560px){.wrap{padding:18px 12px}.card{padding:16px}.resumo{grid-template-columns:1fr}td,th{font-size:12px;padding:8px 5px}.tabs button{font-size:13px;padding:9px}}
 </style>
@@ -82,7 +86,7 @@
 
   <div class="card">
     <div class="top">
-      <input type="month" id="mes">
+      <input type="month" id="mes"><a class="painel-link" href="dashboard.html">Ver painel</a>
       <div class="acoes-dados"><button type="button" onclick="document.getElementById('arquivoCsv').click()">Importar CSV</button><input id="arquivoCsv" type="file" accept=".csv,text/csv" hidden><button type="button" onclick="exportar()">Exportar CSV</button></div>
     </div>
     <div class="resumo">
