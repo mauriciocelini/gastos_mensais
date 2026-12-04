@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meus Gastos</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,sans-serif}
+  body{margin:0;background:#f1f5f9;color:#1e293b}
+  .wrap{max-width:720px;margin:auto;padding:16px}
+  h1{text-align:center}
+  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px #0001}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  input,select,button{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+  button{background:#2563eb;color:#fff;border:none;cursor:pointer}
+  button:hover{background:#1d4ed8}
+  .full{grid-column:1/-1}
+  .total{font-size:28px;font-weight:bold;color:#dc2626}
+  table{width:100%;border-collapse:collapse}
+  td,th{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+  .del{background:#ef4444;padding:4px 8px}
+  .bar{height:8px;background:#2563eb;border-radius:4px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💰 Meus Gastos</h1>
+
+  <div class="card">
+    <form id="form">
+      <input id="desc" placeholder="Descrição" required class="full">
+      <input id="valor" type="number" step="0.01" min="0" placeholder="Valor (R$)" required>
+      <select id="cat">
+        <option>Alimentação</option><option>Transporte</option><option>Moradia</option>
+        <option>Lazer</option><option>Saúde</option><option>Educação</option><option>Outros</option>
+      </select>
+      <input id="data" type="date" required class="full">
+      <button class="full">Adicionar</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <input type="month" id="mes">
+      <button onclick="exportar()">Exportar CSV</button>
+    </div>
+    <p>Total do mês:</p>
+    <div class="total" id="total">R$ 0,00</div>
+    <div id="cats"></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead>
+      <tbody id="lista"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let gastos = JSON.parse(localStorage.getItem('gastos') || '[]');
+const $ = id => document.getElementById(id);
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hoje = new Date().toISOString().slice(0,10);
+$('data').value = hoje;
+$('mes').value = hoje.slice(0,7);
+
+function salvar(){ localStorage.setItem('gastos', JSON.stringify(gastos)); render(); }
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  gastos.push({id:Date.now(), desc:$('desc').value, valor:+$('valor').value, cat:$('cat').value, data:$('data').value});
+  $('desc').value=''; $('valor').value='';
+  salvar();
+};
+
+function remover(id){ if(confirm('Excluir?')){ gastos = gastos.filter(g=>g.id!==id); salvar(); } }
+
+function render(){
+  const doMes = gastos.filter(g=>g.data.startsWith($('mes').value)).sort((a,b)=>b.data.localeCompare(a.data));
+  const total = doMes.reduce((s,g)=>s+g.valor,0);
+  $('total').textContent = brl(total);
+
+  $('lista').innerHTML = doMes.map(g=>`
+    <tr><td>${g.data.split('-').reverse().join('/')}</td><td>${g.desc}</td><td>${g.cat}</td>
+    <td>${brl(g.valor)}</td><td><button class="del" onclick="remover(${g.id})">✕</button></td></tr>`).join('')
+    || '<tr><td colspan="5">Nenhum gasto neste mês.</td></tr>';
+
+  const porCat = {};
+  doMes.forEach(g=>porCat[g.cat]=(porCat[g.cat]||0)+g.valor);
+  $('cats').innerHTML = Object.entries(porCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`
+    <div style="margin-top:8px">${c}: <b>${brl(v)}</b> (${(v/total*100).toFixed(0)}%)
+    <div class="bar" style="width:${v/total*100}%"></div></div>`).join('');
+}
+
+function exportar(){
+  const csv = 'Data;Descrição;Categoria;Valor\n' + gastos.map(g=>`${g.data};${g.desc};${g.cat};${g.valor.toFixed(2).replace('.',',')}`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+  a.download = 'gastos.csv'; a.click();
+}
+
+$('mes').onchange = render;
+render();
+</script>
+</body>
+</html>
