@@ -53,6 +53,12 @@
   .modal .card{max-width:360px;width:100%;text-align:center;background:#1a1a1a}
   .acoes{display:flex;gap:8px;justify-content:center;margin-top:16px}
   .cinza{background:#333;border-color:#555}
+  .acoes-dados{display:flex;gap:8px;flex-wrap:wrap}
+  .acoes-dados button{background:#173b34;border-color:#2d6659}
+  .status-importacao{margin-top:10px;color:#aaa;font-size:13px}
+  .wrap{max-width:1040px}
+  .card{border-color:#303a36}\n  h1{font-weight:750}\n  input,select{background:#101513;border-color:#38423e}
+  .card:nth-child(2){border-top:2px solid #2d6659}
   @media(max-width:560px){.wrap{padding:18px 12px}.card{padding:16px}.resumo{grid-template-columns:1fr}td,th{font-size:12px;padding:8px 5px}.tabs button{font-size:13px;padding:9px}}
 </style>
 </head>
@@ -77,7 +83,7 @@
   <div class="card">
     <div class="top">
       <input type="month" id="mes">
-      <button onclick="exportar()">Exportar CSV</button>
+      <div class="acoes-dados"><button type="button" onclick="document.getElementById('arquivoCsv').click()">Importar CSV</button><input id="arquivoCsv" type="file" accept=".csv,text/csv" hidden><button type="button" onclick="exportar()">Exportar CSV</button></div>
     </div>
     <div class="resumo">
       <div class="box"><small>Receitas</small><b class="verde" id="rec">R$ 0,00</b></div>
@@ -218,12 +224,59 @@ function render(){
   }
 }
 
+function csvCampo(v){ return '"' + String(v ?? '').replace(/"/g,'""') + '"'; }
 function exportar(){
-  const csv = 'Data;Tipo;Descrição;Categoria;Valor\n' + itens.map(g=>`${g.data};${g.tipo};${g.desc};${g.cat};${g.valor.toFixed(2).replace('.',',')}`).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
-  a.download = 'gastos.csv'; a.click();
+  const linhas = [['Data','Tipo','Descrição','Categoria','Valor'], ...itens.map(g=>[g.data,g.tipo,g.desc,g.cat,String(g.valor).replace('.',',')])];
+  const csv = linhas.map(l=>l.map(csvCampo).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  const a = document.createElement('a'); a.href=url; a.download='gastos-'+hoje.slice(0,7)+'.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function lerCsv(texto){
+  const primeira = (texto.split(/\r?\n/,1)[0] || '');
+  const sep = (primeira.match(/;/g)||[]).length >= (primeira.match(/,/g)||[]).length ? ';' : ',';
+  const linhas=[]; let linha=[], campo='', aspas=false;
+  for(let i=0;i<texto.length;i++){
+    const c=texto[i];
+    if(c==='"' && aspas && texto[i+1]==='"'){campo+='"';i++;}
+    else if(c==='"') aspas=!aspas;
+    else if(c===sep && !aspas){linha.push(campo);campo='';}
+    else if((c==='\n'||c==='\r')&&!aspas){if(c==='\r'&&texto[i+1]==='\n')i++;linha.push(campo);if(linha.some(x=>x.trim()))linhas.push(linha);linha=[];campo='';}
+    else campo+=c;
+  }
+  if(campo.length||linha.length){linha.push(campo);linhas.push(linha);}
+  if(linhas.length<2) throw new Error('O CSV não contém lançamentos.');
+  const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+  const h=linhas.shift().map(norm), idx=(...nomes)=>h.findIndex(x=>nomes.includes(x));
+  const cols={data:idx('data'),tipo:idx('tipo'),desc:idx('descricao','descrição'),cat:idx('categoria'),valor:idx('valor')};
+  if(Object.values(cols).some(i=>i<0)) throw new Error('Colunas necessárias: Data, Tipo, Descrição, Categoria e Valor.');
+  const novos=[];
+  linhas.forEach((r,n)=>{
+    const data=(r[cols.data]||'').trim();
+    const iso=/^\d{4}-\d{2}-\d{2}$/.test(data)?data:(/^\d{2}\/\d{2}\/\d{4}$/.test(data)?data.slice(6)+'-'+data.slice(3,5)+'-'+data.slice(0,2):'');
+    const t=norm(r[cols.tipo]||'');
+    const tipo=t==='receita'||t==='in'?'receita':t==='despesa'||t==='out'?'despesa':'';
+    const raw=(r[cols.valor]||'').trim().replace(/R\$\s?/i,'').replace(/\s/g,'');
+    const valor=raw.includes(',')?Number(raw.replace(/\./g,'').replace(',','.')):Number(raw);
+    const desc=(r[cols.desc]||'').trim(),cat=(r[cols.cat]||'').trim();
+    if(!iso||!tipo||!desc||!cat||!Number.isFinite(valor)||valor<=0) throw new Error('Dados inválidos na linha '+(n+2)+'. Confira data, tipo, descrição, categoria e valor.');
+    novos.push({id:Date.now()+n,tipo,desc,cat,data:iso,valor});
+  });
+  return novos;
+}
+$('arquivoCsv').addEventListener('change',async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  try{
+    const novos=lerCsv(await file.text());
+    const chave=g=>[g.data,g.tipo,g.desc,g.cat,Number(g.valor).toFixed(2)].join('|');
+    const existentes=new Set(itens.map(chave));
+    const unicos=novos.filter(g=>{const k=chave(g);if(existentes.has(k))return false;existentes.add(k);return true;});
+    if(!unicos.length){alert('Todos os lançamentos do arquivo já estão cadastrados.');return;}
+    if(!confirm(`Encontrados ${novos.length} lançamentos, ${unicos.length} novos. Deseja importar?`))return;
+    itens.push(...unicos);salvar();alert(`${unicos.length} lançamentos importados com sucesso.`);
+  }catch(err){alert('Não foi possível importar o CSV. '+err.message);}
+  finally{e.target.value='';}
+});
 
 $('mes').onchange = render;
 setTipo('despesa');
