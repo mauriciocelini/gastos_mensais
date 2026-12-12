@@ -39,6 +39,7 @@
   th{color:#aaa;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
   tbody tr:hover{background:#ffffff08}
   .del{background:#ff7777;padding:4px 8px}
+  .editar{padding:4px 8px}
   .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
   .tabs button{background:#111;border-color:#333}
   .tabs button.ativo{background:#f5f5f5;border-color:#f5f5f5;color:#111}
@@ -87,9 +88,12 @@
   .painel-link,.acoes-dados button{background:#1d392c;border-color:#376b56;color:#e8fff0}
   .painel-link:hover,.acoes-dados button:hover{background:#20503c;border-color:#51a879}
   .card:nth-child(2){border-top-color:#51d49a}  @media(max-width:560px){.wrap{padding:18px 12px}.card{padding:16px}.resumo{grid-template-columns:1fr}td,th{font-size:12px;padding:8px 5px}.tabs button{font-size:13px;padding:9px}}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:220px;padding:26px 16px;background:#101914;border-right:1px solid #28372f;display:flex;flex-direction:column;gap:20px;z-index:5}.side-brand{font-size:18px;font-weight:750;padding:4px 10px 14px}.side-brand span{color:#51d49a}.side-nav{display:grid;gap:7px}.side-nav a{padding:11px 12px;color:#aab8af;text-decoration:none;border-radius:10px;font-weight:600}.side-nav a:hover,.side-nav a.ativo{background:#1d392c;color:#edf5ef}.wrap{margin-left:220px!important;max-width:1040px!important}.wrap>h1{display:none}
+  @media(max-width:700px){.sidebar{position:sticky;inset:auto;width:100%;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid #28372f}.side-brand{display:none}.side-nav{display:flex;justify-content:center}.side-nav a{padding:9px 12px;font-size:13px}.wrap{margin:0 auto!important;padding:16px 12px!important}}
 </style>
 </head>
 <body>
+<aside class="sidebar"><div class="side-brand"><span>◈</span> Meus Gastos</div><nav class="side-nav"><a class="ativo" href="index.html">Lançamentos</a><a href="dashboard.html">Dashboard</a><a href="configuracoes.html">Configurações</a></nav></aside>
 <div class="wrap">
   <h1>💰 Meus Gastos</h1>
 
@@ -104,12 +108,13 @@
       <select id="cat"></select>
       <input id="data" type="date" required class="full">
       <button class="full" id="btnAdd">Adicionar despesa</button>
+      <button type="button" class="full cinza" id="btnCancelarEdicao" hidden onclick="cancelarEdicao()">Cancelar edição</button>
     </form>
   </div>
 
   <div class="card">
     <div class="top">
-      <input type="month" id="mes"><a class="painel-link" href="dashboard.html">Ver painel</a>
+      <input type="month" id="mes">
       <div class="acoes-dados"><button type="button" onclick="document.getElementById('arquivoCsv').click()">Importar CSV</button><input id="arquivoCsv" type="file" accept=".csv,text/csv" hidden><button type="button" onclick="exportar()">Exportar CSV</button></div>
     </div>
     <div class="resumo">
@@ -149,12 +154,14 @@
 </div>
 
 <script>
-const CATS = {
-  despesa:['Alimentação','Transporte','Moradia','Lazer','Saúde','Educação','Outros'],
+const CATS_PADRAO = {
+  despesa:['Alimentação','Transporte','Moradia','Lazer','Saúde','Educação','Cartão de crédito','IPTV','Internet','Outros'],
   receita:['Salário','Freelance','Investimentos','Presente','Outros']
 };
+let CATS = {...CATS_PADRAO};
+try { const salvas=JSON.parse(localStorage.getItem('categorias')); if(salvas) CATS={despesa:salvas.despesa||CATS_PADRAO.despesa,receita:salvas.receita||CATS_PADRAO.receita}; } catch(e){}
 let itens = JSON.parse(localStorage.getItem('gastos') || '[]').map(g => ({tipo:'despesa', ...g}));
-let tipo = 'despesa', aba = 'todos', excluirId = null;
+let tipo = 'despesa', aba = 'todos', excluirId = null, editarId = null;
 
 const $ = id => document.getElementById(id);
 const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -169,7 +176,7 @@ function setTipo(t){
   $('tD').classList.toggle('ativo', t==='despesa');
   $('tR').classList.toggle('ativo', t==='receita');
   $('cat').innerHTML = CATS[t].map(c=>`<option>${c}</option>`).join('');
-  $('btnAdd').textContent = t==='despesa' ? 'Adicionar despesa' : 'Adicionar receita';
+  $('btnAdd').textContent = editarId !== null ? 'Salvar alterações' : (t==='despesa' ? 'Adicionar despesa' : 'Adicionar receita');
   $('btnAdd').style.background = '#080808';
 }
 
@@ -177,10 +184,34 @@ function salvar(){ localStorage.setItem('gastos', JSON.stringify(itens)); render
 
 $('form').onsubmit = e => {
   e.preventDefault();
-  itens.push({id:Date.now(), tipo, desc:$('desc').value.trim(), valor:+$('valor').value, cat:$('cat').value, data:$('data').value});
-  $('desc').value=''; $('valor').value='';
+  const dados = {tipo, desc:$('desc').value.trim(), valor:+$('valor').value, cat:$('cat').value, data:$('data').value};
+  if(editarId !== null){
+    const indice = itens.findIndex(g=>g.id===editarId);
+    if(indice !== -1) itens[indice] = {...itens[indice], ...dados};
+    cancelarEdicao();
+  } else {
+    itens.push({id:Date.now(), ...dados});
+    $('desc').value=''; $('valor').value='';
+  }
   salvar();
 };
+
+function editarLancamento(id){
+  const g = itens.find(x=>x.id===id);
+  if(!g) return;
+  editarId = id;
+  setTipo(g.tipo);
+  if(!CATS[g.tipo].includes(g.cat)) $('cat').add(new Option(g.cat,g.cat));
+  $('desc').value=g.desc; $('valor').value=g.valor; $('cat').value=g.cat; $('data').value=g.data;
+  $('btnAdd').textContent='Salvar alterações';
+  $('btnCancelarEdicao').hidden=false;
+  $('form').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function cancelarEdicao(){
+  editarId=null;
+  $('form').reset(); $('data').value=hoje; setTipo('despesa');
+  $('btnAdd').textContent='Adicionar despesa'; $('btnCancelarEdicao').hidden=true;
+}
 
 // Modal de exclusão
 function pedirExclusao(id){
@@ -246,7 +277,7 @@ function render(){
     $('tabela').innerHTML = `<thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead><tbody>` +
       (lista.map(g=>`<tr><td>${fdata(g.data)}</td><td>${esc(g.desc)}</td><td>${g.cat}</td>
         <td class="${g.tipo==='receita'?'verde':'vermelho'}">${g.tipo==='receita'?'+':'−'} ${brl(g.valor)}</td>
-        <td><button class="del" onclick="pedirExclusao(${g.id})">✕</button></td></tr>`).join('')
+        <td><button type="button" class="editar" onclick="editarLancamento(${g.id})">Editar</button> <button type="button" class="del" onclick="pedirExclusao(${g.id})">✕</button></td></tr>`).join('')
       || '<tr><td colspan="5" class="vazio">Nenhum lançamento neste mês.</td></tr>') + '</tbody>';
   }
 }
