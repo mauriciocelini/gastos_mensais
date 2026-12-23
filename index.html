@@ -115,7 +115,7 @@
   <div class="card">
     <div class="top">
       <input type="month" id="mes">
-      <div class="acoes-dados"><button type="button" onclick="document.getElementById('arquivoCsv').click()">Importar CSV</button><input id="arquivoCsv" type="file" accept=".csv,text/csv" hidden><button type="button" onclick="exportar()">Exportar CSV</button></div>
+      <input id="arquivoCsv" type="file" hidden>
     </div>
     <div class="resumo">
       <div class="box"><small>Receitas</small><b class="verde" id="rec">R$ 0,00</b></div>
@@ -153,6 +153,7 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-client.js"></script>
 <script>
 const CATS_PADRAO = {
   despesa:['Alimentação','Transporte','Moradia','Lazer','Saúde','Educação','Cartão de crédito','IPTV','Internet','Outros'],
@@ -175,7 +176,7 @@ function setTipo(t){
   tipo = t;
   $('tD').classList.toggle('ativo', t==='despesa');
   $('tR').classList.toggle('ativo', t==='receita');
-  $('cat').innerHTML = CATS[t].map(c=>`<option>${c}</option>`).join('');
+  $('cat').replaceChildren(...CATS[t].map(c=>new Option(c,c)));
   $('btnAdd').textContent = editarId !== null ? 'Salvar alterações' : (t==='despesa' ? 'Adicionar despesa' : 'Adicionar receita');
   $('btnAdd').style.background = '#080808';
 }
@@ -254,7 +255,7 @@ function render(){
     <div class="col">
       <div class="v">${brl(v)}<br>${(v/desp*100).toFixed(0)}%</div>
       <div class="b" style="height:${v/max*70}%"></div>
-      <div class="l">${c}</div>
+      <div class="l">${esc(c)}</div>
     </div>`).join('') : '<div class="vazio" style="width:100%">Nenhuma despesa neste mês.</div>';
 
   // Tabelas
@@ -269,13 +270,13 @@ function render(){
     $('tabela').innerHTML = `<thead><tr><th>Categoria</th><th>Tipo</th><th>Qtd</th><th>Total</th><th>%</th></tr></thead><tbody>` +
       (linhas.map(l=>{
         const base = l.tipo==='receita' ? rec : desp;
-        return `<tr><td>${l.cat}</td><td class="${l.tipo==='receita'?'verde':'vermelho'}">${l.tipo==='receita'?'Receita':'Despesa'}</td>
+      return `<tr><td>${esc(l.cat)}</td><td class="${l.tipo==='receita'?'verde':'vermelho'}">${l.tipo==='receita'?'Receita':'Despesa'}</td>
         <td>${l.qtd}</td><td>${brl(l.total)}</td><td>${(l.total/base*100).toFixed(0)}%</td></tr>`;
       }).join('') || '<tr><td colspan="5" class="vazio">Nenhum lançamento neste mês.</td></tr>') + '</tbody>';
   } else {
     const lista = aba==='todos' ? doMes : doMes.filter(g=>g.tipo===aba);
     $('tabela').innerHTML = `<thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead><tbody>` +
-      (lista.map(g=>`<tr><td>${fdata(g.data)}</td><td>${esc(g.desc)}</td><td>${g.cat}</td>
+      (lista.map(g=>`<tr><td>${fdata(g.data)}</td><td>${esc(g.desc)}</td><td>${esc(g.cat)}</td>
         <td class="${g.tipo==='receita'?'verde':'vermelho'}">${g.tipo==='receita'?'+':'−'} ${brl(g.valor)}</td>
         <td><button type="button" class="editar" onclick="editarLancamento(${g.id})">Editar</button> <button type="button" class="del" onclick="pedirExclusao(${g.id})">✕</button></td></tr>`).join('')
       || '<tr><td colspan="5" class="vazio">Nenhum lançamento neste mês.</td></tr>') + '</tbody>';
@@ -339,6 +340,14 @@ $('arquivoCsv').addEventListener('change',async e=>{
 $('mes').onchange = render;
 setTipo('despesa');
 render();
+</script>
+<script>
+let usuarioApp=null;
+itens=[];
+async function carregarSupabase(){usuarioApp=await requireApprovedUser();if(!usuarioApp)return;const {data:cats,error:ce}=await db.from('categories').select('kind,name').eq('user_id',usuarioApp.id);if(ce){alert(ce.message);return;}CATS={despesa:cats.filter(x=>x.kind==='despesa').map(x=>x.name),receita:cats.filter(x=>x.kind==='receita').map(x=>x.name)};if(!cats.length){const rows=[...CATS_PADRAO.despesa.map(name=>({user_id:usuarioApp.id,kind:'despesa',name})),...CATS_PADRAO.receita.map(name=>({user_id:usuarioApp.id,kind:'receita',name}))];const {error}=await db.from('categories').insert(rows);if(error){alert(error.message);return;}CATS={...CATS_PADRAO};}const {data,error}=await db.from('transactions').select('id,kind,description,amount,category,transaction_date').eq('user_id',usuarioApp.id).order('transaction_date',{ascending:false});if(error){alert(error.message);return;}itens=data.map(x=>({id:x.id,tipo:x.kind,desc:x.description,valor:Number(x.amount),cat:x.category,data:x.transaction_date}));setTipo('despesa');render();}
+$('form').onsubmit=async e=>{e.preventDefault();if(!usuarioApp)return;const row={user_id:usuarioApp.id,kind:tipo,description:$('desc').value.trim(),amount:Number($('valor').value),category:$('cat').value,transaction_date:$('data').value};const result=editarId!==null?await db.from('transactions').update(row).eq('id',editarId):await db.from('transactions').insert(row);if(result.error){alert(result.error.message);return;}if(editarId!==null)cancelarEdicao();else{$('desc').value='';$('valor').value='';}await carregarSupabase();};
+confirmarExclusao=async function(){const {error}=await db.from('transactions').delete().eq('id',excluirId);fecharModal();if(error)alert(error.message);else await carregarSupabase();};
+carregarSupabase();
 </script>
 </body>
 </html>

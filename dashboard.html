@@ -20,7 +20,7 @@
 <section class="charts"><article class="card"><div class="cardhead"><div><h3>Fluxo mensal</h3><div class="sub">Receitas e despesas nos últimos 6 meses</div></div><div class="legend"><span><i class="dot" style="background:var(--green)"></i>Receitas</span><span><i class="dot" style="background:var(--red)"></i>Despesas</span></div></div><div class="bars" id="barras"></div></article><article class="card"><div class="cardhead"><div><h3>Despesas por categoria</h3><div class="sub" id="subCategorias">Distribuição do mês selecionado</div></div></div><div id="rosca"></div></article></section>
 <section class="bottom"><article class="card"><div class="cardhead"><div><h3>Onde você mais gasta</h3><div class="sub">Categorias com maior participação nas despesas</div></div></div><div class="catlist" id="categorias"></div></article><article class="card"><div class="cardhead"><div><h3>Últimos lançamentos</h3><div class="sub">Movimentações recentes do período</div></div></div><div class="transactions" id="recentes"></div></article></section>
 <p class="notice">Os gráficos usam os dados salvos neste navegador.</p>
-</main><script>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-client.js"></script><script>
 const $=id=>document.getElementById(id), brl=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), cores=['#51d49a','#7ab8ff','#f5c56b','#c49aff','#ff8e78','#5dd4d0','#ee82b2','#aab6ae'];
 let itens=[];try{itens=JSON.parse(localStorage.getItem('gastos')||'[]').map(g=>({tipo:'despesa',...g,valor:Number(g.valor)})).filter(g=>g.data&&Number.isFinite(g.valor));}catch(e){}
 const agora=new Date(), hoje=agora.getFullYear()+'-'+String(agora.getMonth()+1).padStart(2,'0');
@@ -40,4 +40,7 @@ function render(){
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('mes').onchange=render;$('atualizar').onclick=()=>{try{itens=JSON.parse(localStorage.getItem('gastos')||'[]').map(g=>({tipo:'despesa',...g,valor:Number(g.valor)})).filter(g=>g.data&&Number.isFinite(g.valor));render();}catch(e){}};window.addEventListener('storage',e=>{if(e.key==='gastos')$('atualizar').click()});render();
+</script><script>
+async function carregarDashboard(){const usuario=await requireApprovedUser();if(!usuario)return;const {data,error}=await db.from('transactions').select('id,kind,description,amount,category,transaction_date').eq('user_id',usuario.id).order('transaction_date',{ascending:false});if(error){alert(error.message);return;}itens=data.map(x=>({id:x.id,tipo:x.kind,desc:x.description,valor:Number(x.amount),cat:x.category,data:x.transaction_date}));const disponiveis=[...new Set([hoje,...itens.map(g=>g.data.slice(0,7))])].sort().reverse();$('mes').innerHTML=disponiveis.map(m=>{const d=new Date(m+'-01T00:00:00');return `<option value="${m}">${d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`}).join('');$('mes').value=hoje;render();}
+$('mes').onchange=render;$('atualizar').onclick=carregarDashboard;carregarDashboard();
 </script></body></html>

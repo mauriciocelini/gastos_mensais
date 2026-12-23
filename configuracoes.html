@@ -15,6 +15,7 @@
 <div class="grid"><section class="card"><h2>Despesas</h2><p class="hint">Categorias disponíveis ao registrar uma despesa.</p><div class="add"><input id="novaDespesa" placeholder="Nova categoria" maxlength="40"><button onclick="adicionar('despesa')">Adicionar</button></div><div class="list" id="listaDespesa"></div></section>
 <section class="card"><h2>Receitas</h2><p class="hint">Categorias disponíveis ao registrar uma receita.</p><div class="add"><input id="novaReceita" placeholder="Nova categoria" maxlength="40"><button onclick="adicionar('receita')">Adicionar</button></div><div class="list" id="listaReceita"></div></section></div>
 <div class="actions"><button class="save" onclick="salvar()">Salvar configurações</button><span class="status" id="status" aria-live="polite"></span></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-client.js"></script>
 <script>
 const padrao={despesa:['Alimentação','Transporte','Moradia','Lazer','Saúde','Educação','Cartão de crédito','IPTV','Internet','Outros'],receita:['Salário','Freelance','Investimentos','Presente','Outros']};
 let categorias;try{categorias=JSON.parse(localStorage.getItem('categorias'))||padrao;}catch(e){categorias=padrao;}
@@ -25,6 +26,14 @@ function adicionar(tipo){const campo=document.getElementById(tipo==='despesa'?'n
 function remover(tipo,i){categorias[tipo].splice(i,1);render();document.getElementById('status').textContent='';}
 function salvar(){localStorage.setItem('categorias',JSON.stringify(categorias));document.getElementById('status').textContent='Configurações salvas.';}
 render();
+</script>
+<script>
+let usuarioApp=null;
+async function carregarCategorias(){usuarioApp=await requireApprovedUser();if(!usuarioApp)return;const {data,error}=await db.from('categories').select('kind,name').eq('user_id',usuarioApp.id).order('name');if(error){document.getElementById('status').textContent=error.message;return;}if(!data.length){const rows=[...padrao.despesa.map(name=>({user_id:usuarioApp.id,kind:'despesa',name})),...padrao.receita.map(name=>({user_id:usuarioApp.id,kind:'receita',name}))];const {error:insertError}=await db.from('categories').insert(rows);if(insertError){document.getElementById('status').textContent=insertError.message;return;}categorias={despesa:[...padrao.despesa],receita:[...padrao.receita]};}else categorias={despesa:data.filter(c=>c.kind==='despesa').map(c=>c.name),receita:data.filter(c=>c.kind==='receita').map(c=>c.name)};render();}
+adicionar=async function(tipo){const campo=document.getElementById(tipo==='despesa'?'novaDespesa':'novaReceita'),nome=campo.value.trim();if(!nome)return;if(categorias[tipo].some(c=>c.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR'))){document.getElementById('status').textContent='Essa categoria já existe.';return;}const {error}=await db.from('categories').insert({user_id:usuarioApp.id,kind:tipo,name:nome});if(error){document.getElementById('status').textContent=error.message;return;}categorias[tipo].push(nome);campo.value='';document.getElementById('status').textContent='';render();};
+remover=async function(tipo,i){const nome=categorias[tipo][i],{error}=await db.from('categories').delete().eq('user_id',usuarioApp.id).eq('kind',tipo).eq('name',nome);if(error){document.getElementById('status').textContent=error.message;return;}categorias[tipo].splice(i,1);render();document.getElementById('status').textContent='';};
+salvar=function(){document.getElementById('status').textContent='Categorias salvas na nuvem.';};
+carregarCategorias();
 </script>
 </body>
 </html>
