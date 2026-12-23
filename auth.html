@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,13 +7,13 @@
 :root{color-scheme:dark;--bg:#0c1210;--line:#28372f;--text:#edf5ef;--muted:#91a198;--green:#51d49a}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% -20%,#20372c 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.card{width:min(100%,440px);padding:26px;background:linear-gradient(145deg,#17221c,#121a16);border:1px solid var(--line);border-radius:18px}h1{margin:0 0 5px;font-size:27px}.muted{color:var(--muted);margin:0 0 20px}label{display:block;margin:13px 0 6px;font-weight:600}input,button{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#101914;color:var(--text);font:inherit}button{cursor:pointer;font-weight:700;background:#1d392c;border-color:#376b56;margin-top:16px}button:hover{border-color:var(--green)}.switch{background:transparent;margin-top:8px}.status{min-height:24px;color:var(--green);margin-top:12px}.error{color:#ff9992}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-client.js"></script>
-</head><body><main class="card"><h1>Meus Gastos</h1><p class="muted">Entre ou solicite uma conta para acessar sua área financeira.</p>
+</head><body><main class="card"><h1>Meus Gastos</h1><p class="muted">Entre ou solicite uma conta para acessar sua Ã¡rea financeira.</p>
 <form id="form"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" minlength="8" required><button id="submit" type="submit">Entrar</button></form>
 <button class="switch" id="switch" type="button">Precisa de uma conta? Solicitar acesso</button><p class="status" id="status" aria-live="polite"></p></main>
 <script>
 let signup=false;const form=document.getElementById('form'), status=document.getElementById('status'), submit=document.getElementById('submit'), toggle=document.getElementById('switch');
-toggle.onclick=()=>{signup=!signup;submit.textContent=signup?'Solicitar acesso':'Entrar';toggle.textContent=signup?'Já tem uma conta? Entrar':'Precisa de uma conta? Solicitar acesso';document.getElementById('password').autocomplete=signup?'new-password':'current-password';status.textContent='';};
-form.onsubmit=async e=>{e.preventDefault();status.className='status';status.textContent='Enviando…';submit.disabled=true;const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
- try{if(signup){const {error}=await db.auth.signUp({email,password});if(error)throw error;status.textContent='Solicitação enviada. Confirme seu e-mail, se solicitado, e aguarde sua aprovação.';}else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;const {data:{user}}=await db.auth.getUser();const {data:profile,error:profileError}=await db.from('profiles').select('approved').eq('id',user.id).single();if(profileError)throw profileError;if(!profile.approved){await db.auth.signOut();status.textContent='Conta pendente de aprovação.';return;}location.href='index.html';}}
- catch(err){status.classList.add('error');status.textContent=err.message||'Não foi possível concluir. Tente novamente.';}finally{submit.disabled=false;}};
+toggle.onclick=()=>{signup=!signup;submit.textContent=signup?'Solicitar acesso':'Entrar';toggle.textContent=signup?'JÃ¡ tem uma conta? Entrar':'Precisa de uma conta? Solicitar acesso';document.getElementById('password').autocomplete=signup?'new-password':'current-password';status.textContent='';};
+form.onsubmit=async e=>{e.preventDefault();status.className='status';status.textContent='Enviandoâ€¦';submit.disabled=true;const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
+ try{if(signup){const {error}=await db.auth.signUp({email,password});if(error)throw error;status.textContent='SolicitaÃ§Ã£o enviada. Confirme seu e-mail, se solicitado, e aguarde sua aprovaÃ§Ã£o.';}else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;const {data:{user}}=await db.auth.getUser();const {data:profile,error:profileError}=await db.from('profiles').select('approved').eq('id',user.id).single();if(profileError)throw profileError;if(!profile.approved){await db.auth.signOut();status.textContent='Conta pendente de aprovaÃ§Ã£o.';return;}location.href='lancamentos.html';}}
+ catch(err){status.classList.add('error');status.textContent=err.message||'NÃ£o foi possÃ­vel concluir. Tente novamente.';}finally{submit.disabled=false;}};
 </script></body></html>
