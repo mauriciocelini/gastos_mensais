@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -93,22 +93,22 @@
 </style>
 </head>
 <body>
-<aside class="sidebar"><div class="side-brand"><span>â—ˆ</span> Meus Gastos</div><nav class="side-nav"><a class="ativo" href="lancamentos.html">LanÃ§amentos</a><a href="dashboard.html">Dashboard</a><a href="configuracoes.html">ConfiguraÃ§Ãµes</a></nav></aside>
+<aside class="sidebar"><div class="side-brand"><span>◈</span> Meus Gastos</div><nav class="side-nav"><a class="ativo" href="lancamentos.html">Lançamentos</a><a href="dashboard.html">Dashboard</a><a href="configuracoes.html">Configurações</a></nav></aside>
 <div class="wrap">
-  <h1>ðŸ’° Meus Gastos</h1>
+  <h1>💰 Meus Gastos</h1>
 
   <div class="card">
     <form id="form">
       <div class="tipo full">
-        <button type="button" id="tD" class="d ativo" onclick="setTipo('despesa')">âž– Despesa</button>
-        <button type="button" id="tR" class="r" onclick="setTipo('receita')">âž• Receita</button>
+        <button type="button" id="tD" class="d ativo" onclick="setTipo('despesa')">➖ Despesa</button>
+        <button type="button" id="tR" class="r" onclick="setTipo('receita')">➕ Receita</button>
       </div>
-      <input id="desc" placeholder="DescriÃ§Ã£o" required class="full">
+      <input id="desc" placeholder="Descrição" required class="full">
       <input id="valor" type="number" step="0.01" min="0.01" placeholder="Valor (R$)" required>
       <select id="cat"></select>
       <input id="data" type="date" required class="full">
       <button class="full" id="btnAdd">Adicionar despesa</button>
-      <button type="button" class="full cinza" id="btnCancelarEdicao" hidden onclick="cancelarEdicao()">Cancelar ediÃ§Ã£o</button>
+      <button type="button" class="full cinza" id="btnCancelarEdicao" hidden onclick="cancelarEdicao()">Cancelar edição</button>
     </form>
   </div>
 
@@ -127,7 +127,7 @@
   </div>
 
   <div class="card">
-    <h3>ðŸ“Š Gastos por categoria</h3>
+    <h3>📊 Gastos por categoria</h3>
     <div class="chart" id="chart"></div>
   </div>
 
@@ -144,7 +144,7 @@
 
 <div class="modal" id="modal">
   <div class="card">
-    <h3>Excluir lanÃ§amento?</h3>
+    <h3>Excluir lançamento?</h3>
     <p id="modalTxt"></p>
     <div class="acoes">
       <button class="cinza" onclick="fecharModal()">Cancelar</button>
@@ -156,8 +156,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-client.js"></script>
 <script>
 const CATS_PADRAO = {
-  despesa:['AlimentaÃ§Ã£o','Transporte','Moradia','Lazer','SaÃºde','EducaÃ§Ã£o','CartÃ£o de crÃ©dito','IPTV','Internet','Outros'],
-  receita:['SalÃ¡rio','Freelance','Investimentos','Presente','Outros']
+  despesa:['Alimentação','Transporte','Moradia','Lazer','Saúde','Educação','Cartão de crédito','IPTV','Internet','Outros'],
+  receita:['Salário','Freelance','Investimentos','Presente','Outros']
 };
 let CATS = {...CATS_PADRAO};
 try { const salvas=JSON.parse(localStorage.getItem('categorias')); if(salvas) CATS={despesa:salvas.despesa||CATS_PADRAO.despesa,receita:salvas.receita||CATS_PADRAO.receita}; } catch(e){}
@@ -177,7 +177,7 @@ function setTipo(t){
   $('tD').classList.toggle('ativo', t==='despesa');
   $('tR').classList.toggle('ativo', t==='receita');
   $('cat').replaceChildren(...CATS[t].map(c=>new Option(c,c)));
-  $('btnAdd').textContent = editarId !== null ? 'Salvar alteraÃ§Ãµes' : (t==='despesa' ? 'Adicionar despesa' : 'Adicionar receita');
+  $('btnAdd').textContent = editarId !== null ? 'Salvar alterações' : (t==='despesa' ? 'Adicionar despesa' : 'Adicionar receita');
   $('btnAdd').style.background = '#080808';
 }
 
@@ -204,7 +204,7 @@ function editarLancamento(id){
   setTipo(g.tipo);
   if(!CATS[g.tipo].includes(g.cat)) $('cat').add(new Option(g.cat,g.cat));
   $('desc').value=g.desc; $('valor').value=g.valor; $('cat').value=g.cat; $('data').value=g.data;
-  $('btnAdd').textContent='Salvar alteraÃ§Ãµes';
+  $('btnAdd').textContent='Salvar alterações';
   $('btnCancelarEdicao').hidden=false;
   $('form').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -214,7 +214,7 @@ function cancelarEdicao(){
   $('btnAdd').textContent='Adicionar despesa'; $('btnCancelarEdicao').hidden=true;
 }
 
-// Modal de exclusÃ£o
+// Modal de exclusão
 function pedirExclusao(id){
   const g = itens.find(x=>x.id===id);
   excluirId = id;
@@ -244,9 +244,9 @@ function render(){
   const uso = rec ? desp/rec*100 : (desp ? 100 : 0);
   $('usoBar').style.width = Math.min(uso,100) + '%';
   $('usoBar').style.background = uso > 90 ? '#ff7777' : uso > 70 ? '#f5c56b' : '#51d49a';
-  $('usoTxt').textContent = rec ? `VocÃª jÃ¡ usou ${uso.toFixed(0)}% das receitas do mÃªs.` : 'Adicione receitas para acompanhar seu saldo.';
+  $('usoTxt').textContent = rec ? `Você já usou ${uso.toFixed(0)}% das receitas do mês.` : 'Adicione receitas para acompanhar seu saldo.';
 
-  // GrÃ¡fico de barras
+  // Gráfico de barras
   const porCat = {};
   doMes.filter(g=>g.tipo==='despesa').forEach(g=>porCat[g.cat]=(porCat[g.cat]||0)+g.valor);
   const cats = Object.entries(porCat).sort((a,b)=>b[1]-a[1]);
@@ -256,7 +256,7 @@ function render(){
       <div class="v">${brl(v)}<br>${(v/desp*100).toFixed(0)}%</div>
       <div class="b" style="height:${v/max*70}%"></div>
       <div class="l">${esc(c)}</div>
-    </div>`).join('') : '<div class="vazio" style="width:100%">Nenhuma despesa neste mÃªs.</div>';
+    </div>`).join('') : '<div class="vazio" style="width:100%">Nenhuma despesa neste mês.</div>';
 
   // Tabelas
   if(aba === 'cat'){
@@ -272,20 +272,20 @@ function render(){
         const base = l.tipo==='receita' ? rec : desp;
       return `<tr><td>${esc(l.cat)}</td><td class="${l.tipo==='receita'?'verde':'vermelho'}">${l.tipo==='receita'?'Receita':'Despesa'}</td>
         <td>${l.qtd}</td><td>${brl(l.total)}</td><td>${(l.total/base*100).toFixed(0)}%</td></tr>`;
-      }).join('') || '<tr><td colspan="5" class="vazio">Nenhum lanÃ§amento neste mÃªs.</td></tr>') + '</tbody>';
+      }).join('') || '<tr><td colspan="5" class="vazio">Nenhum lançamento neste mês.</td></tr>') + '</tbody>';
   } else {
     const lista = aba==='todos' ? doMes : doMes.filter(g=>g.tipo===aba);
-    $('tabela').innerHTML = `<thead><tr><th>Data</th><th>DescriÃ§Ã£o</th><th>Categoria</th><th>Valor</th><th></th></tr></thead><tbody>` +
+    $('tabela').innerHTML = `<thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead><tbody>` +
       (lista.map(g=>`<tr><td>${fdata(g.data)}</td><td>${esc(g.desc)}</td><td>${esc(g.cat)}</td>
-        <td class="${g.tipo==='receita'?'verde':'vermelho'}">${g.tipo==='receita'?'+':'âˆ’'} ${brl(g.valor)}</td>
-        <td><button type="button" class="editar" onclick="editarLancamento(${g.id})">Editar</button> <button type="button" class="del" onclick="pedirExclusao(${g.id})">âœ•</button></td></tr>`).join('')
-      || '<tr><td colspan="5" class="vazio">Nenhum lanÃ§amento neste mÃªs.</td></tr>') + '</tbody>';
+        <td class="${g.tipo==='receita'?'verde':'vermelho'}">${g.tipo==='receita'?'+':'−'} ${brl(g.valor)}</td>
+        <td><button type="button" class="editar" onclick="editarLancamento(${g.id})">Editar</button> <button type="button" class="del" onclick="pedirExclusao(${g.id})">✕</button></td></tr>`).join('')
+      || '<tr><td colspan="5" class="vazio">Nenhum lançamento neste mês.</td></tr>') + '</tbody>';
   }
 }
 
 function csvCampo(v){ return '"' + String(v ?? '').replace(/"/g,'""') + '"'; }
 function exportar(){
-  const linhas = [['Data','Tipo','DescriÃ§Ã£o','Categoria','Valor'], ...itens.map(g=>[g.data,g.tipo,g.desc,g.cat,String(g.valor).replace('.',',')])];
+  const linhas = [['Data','Tipo','Descrição','Categoria','Valor'], ...itens.map(g=>[g.data,g.tipo,g.desc,g.cat,String(g.valor).replace('.',',')])];
   const csv = linhas.map(l=>l.map(csvCampo).join(';')).join('\r\n');
   const url = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
   const a = document.createElement('a'); a.href=url; a.download='gastos-'+hoje.slice(0,7)+'.csv'; a.click();
@@ -304,11 +304,11 @@ function lerCsv(texto){
     else campo+=c;
   }
   if(campo.length||linha.length){linha.push(campo);linhas.push(linha);}
-  if(linhas.length<2) throw new Error('O CSV nÃ£o contÃ©m lanÃ§amentos.');
+  if(linhas.length<2) throw new Error('O CSV não contém lançamentos.');
   const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
   const h=linhas.shift().map(norm), idx=(...nomes)=>h.findIndex(x=>nomes.includes(x));
-  const cols={data:idx('data'),tipo:idx('tipo'),desc:idx('descricao','descriÃ§Ã£o'),cat:idx('categoria'),valor:idx('valor')};
-  if(Object.values(cols).some(i=>i<0)) throw new Error('Colunas necessÃ¡rias: Data, Tipo, DescriÃ§Ã£o, Categoria e Valor.');
+  const cols={data:idx('data'),tipo:idx('tipo'),desc:idx('descricao','descrição'),cat:idx('categoria'),valor:idx('valor')};
+  if(Object.values(cols).some(i=>i<0)) throw new Error('Colunas necessárias: Data, Tipo, Descrição, Categoria e Valor.');
   const novos=[];
   linhas.forEach((r,n)=>{
     const data=(r[cols.data]||'').trim();
@@ -318,7 +318,7 @@ function lerCsv(texto){
     const raw=(r[cols.valor]||'').trim().replace(/R\$\s?/i,'').replace(/\s/g,'');
     const valor=raw.includes(',')?Number(raw.replace(/\./g,'').replace(',','.')):Number(raw);
     const desc=(r[cols.desc]||'').trim(),cat=(r[cols.cat]||'').trim();
-    if(!iso||!tipo||!desc||!cat||!Number.isFinite(valor)||valor<=0) throw new Error('Dados invÃ¡lidos na linha '+(n+2)+'. Confira data, tipo, descriÃ§Ã£o, categoria e valor.');
+    if(!iso||!tipo||!desc||!cat||!Number.isFinite(valor)||valor<=0) throw new Error('Dados inválidos na linha '+(n+2)+'. Confira data, tipo, descrição, categoria e valor.');
     novos.push({id:Date.now()+n,tipo,desc,cat,data:iso,valor});
   });
   return novos;
@@ -330,10 +330,10 @@ $('arquivoCsv').addEventListener('change',async e=>{
     const chave=g=>[g.data,g.tipo,g.desc,g.cat,Number(g.valor).toFixed(2)].join('|');
     const existentes=new Set(itens.map(chave));
     const unicos=novos.filter(g=>{const k=chave(g);if(existentes.has(k))return false;existentes.add(k);return true;});
-    if(!unicos.length){alert('Todos os lanÃ§amentos do arquivo jÃ¡ estÃ£o cadastrados.');return;}
-    if(!confirm(`Encontrados ${novos.length} lanÃ§amentos, ${unicos.length} novos. Deseja importar?`))return;
-    itens.push(...unicos);salvar();alert(`${unicos.length} lanÃ§amentos importados com sucesso.`);
-  }catch(err){alert('NÃ£o foi possÃ­vel importar o CSV. '+err.message);}
+    if(!unicos.length){alert('Todos os lançamentos do arquivo já estão cadastrados.');return;}
+    if(!confirm(`Encontrados ${novos.length} lançamentos, ${unicos.length} novos. Deseja importar?`))return;
+    itens.push(...unicos);salvar();alert(`${unicos.length} lançamentos importados com sucesso.`);
+  }catch(err){alert('Não foi possível importar o CSV. '+err.message);}
   finally{e.target.value='';}
 });
 
