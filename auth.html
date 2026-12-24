@@ -1,19 +1,61 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c1210"><title>Acesso | Meus Gastos</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1210">
+<title>Acesso | Meus Gastos</title>
 <style>
-:root{color-scheme:dark;--bg:#0c1210;--line:#28372f;--text:#edf5ef;--muted:#91a198;--green:#51d49a}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% -20%,#20372c 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.card{width:min(100%,440px);padding:26px;background:linear-gradient(145deg,#17221c,#121a16);border:1px solid var(--line);border-radius:18px}h1{margin:0 0 5px;font-size:27px}.muted{color:var(--muted);margin:0 0 20px}label{display:block;margin:13px 0 6px;font-weight:600}input,button{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#101914;color:var(--text);font:inherit}button{cursor:pointer;font-weight:700;background:#1d392c;border-color:#376b56;margin-top:16px}button:hover{border-color:var(--green)}.switch{background:transparent;margin-top:8px}.status{min-height:24px;color:var(--green);margin-top:12px}.error{color:#ff9992}
+:root{color-scheme:dark;--bg:#0c1210;--panel:#141e18;--line:#2a3a30;--text:#edf5ef;--muted:#9baaa0;--green:#51d49a;--mint:#b2f2d0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% -20%,#20372c 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+.card{width:min(100%,460px);padding:30px;background:linear-gradient(145deg,#17221c,#121a16);border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 70px #0005}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:25px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#203b2d;color:var(--green);font-size:22px;font-weight:800}.brand-name{font-size:14px;font-weight:750;letter-spacing:.02em}.brand-note{font-size:12px;color:var(--muted)}
+.eyebrow{margin:0 0 5px;color:var(--green);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}h1{margin:0 0 6px;font-size:27px;line-height:1.2}.intro{margin:0 0 20px;color:var(--muted)}
+.mode-card{display:flex;gap:12px;align-items:flex-start;padding:14px;margin:0 0 20px;border:1px solid #345141;border-radius:13px;background:#17271e}.mode-icon{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#234432;color:var(--mint);font-size:17px}.mode-title{margin:0 0 2px;font-weight:750}.mode-description{margin:0;color:#adbbb1;font-size:13px}
+label{display:block;margin:14px 0 6px;font-weight:650}input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:#0f1712;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--green);box-shadow:0 0 0 3px #51d49a22}button{width:100%;padding:12px;border:1px solid #376b56;border-radius:10px;background:#1d392c;color:var(--text);font:inherit;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}button:hover{border-color:var(--green);background:#244936}button:active{transform:translateY(1px)}button:disabled{opacity:.65;cursor:wait}.submit{margin-top:19px}.switch-wrap{display:flex;align-items:center;gap:12px;margin:20px 0 0;color:var(--muted);font-size:13px}.switch-wrap:before,.switch-wrap:after{height:1px;flex:1;background:var(--line);content:""}.switch{width:auto;display:block;margin:12px auto 0;padding:5px 8px;border:0;background:transparent;color:var(--mint);font-size:13px}.switch:hover{background:transparent;text-decoration:underline}.status{min-height:22px;margin:13px 0 0;color:var(--green);font-size:13px}.error{color:#ff9992}
+@media(max-width:480px){.card{padding:24px 20px}.brand{margin-bottom:22px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-client.js"></script>
-</head><body><main class="card"><h1>Meus Gastos</h1><p class="muted">Entre ou solicite uma conta para acessar sua área financeira.</p>
-<form id="form"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" minlength="8" required><button id="submit" type="submit">Entrar</button></form>
-<button class="switch" id="switch" type="button">Precisa de uma conta? Solicitar acesso</button><p class="status" id="status" aria-live="polite"></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-client.js"></script>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">$</span><div><div class="brand-name">Meus Gastos</div><div class="brand-note">Seu espaço financeiro</div></div></div>
+  <p class="eyebrow" id="eyebrow">Acesso à sua conta</p>
+  <h1 id="title">Bem-vindo de volta</h1>
+  <p class="intro" id="intro">Entre para acompanhar suas despesas e organizar seu mês.</p>
+  <section class="mode-card" aria-live="polite"><span class="mode-icon" id="mode-icon" aria-hidden="true">↗</span><div><p class="mode-title" id="mode-title">Entrar na sua conta</p><p class="mode-description" id="mode-description">Use seu e-mail e senha para continuar.</p></div></section>
+  <form id="form">
+    <label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required>
+    <label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" minlength="8" required>
+    <button class="submit" id="submit" type="submit">Entrar</button>
+  </form>
+  <div class="switch-wrap">ou</div>
+  <button class="switch" id="switch" type="button">Ainda não tem conta? Solicitar acesso</button>
+  <p class="status" id="status" aria-live="polite"></p>
+</main>
 <script>
-let signup=false;const form=document.getElementById('form'), status=document.getElementById('status'), submit=document.getElementById('submit'), toggle=document.getElementById('switch');
-toggle.onclick=()=>{signup=!signup;submit.textContent=signup?'Solicitar acesso':'Entrar';toggle.textContent=signup?'Já tem uma conta? Entrar':'Precisa de uma conta? Solicitar acesso';document.getElementById('password').autocomplete=signup?'new-password':'current-password';status.textContent='';};
+let signup=false;
+const form=document.getElementById('form'),status=document.getElementById('status'),submit=document.getElementById('submit'),toggle=document.getElementById('switch');
+function setMode(requestAccess){
+  signup=requestAccess;
+  document.getElementById('eyebrow').textContent=signup?'Novo acesso':'Acesso à sua conta';
+  document.getElementById('title').textContent=signup?'Solicite seu acesso':'Bem-vindo de volta';
+  document.getElementById('intro').textContent=signup?'Crie sua solicitação para usar o Meus Gastos. Depois, confirme seu e-mail e aguarde a aprovação.':'Entre para acompanhar suas despesas e organizar seu mês.';
+  document.getElementById('mode-icon').textContent=signup?'＋':'↗';
+  document.getElementById('mode-title').textContent=signup?'Criar solicitação':'Entrar na sua conta';
+  document.getElementById('mode-description').textContent=signup?'Informe um e-mail e crie uma senha para enviar seu pedido.':'Use seu e-mail e senha para continuar.';
+  submit.textContent=signup?'Enviar solicitação':'Entrar';
+  toggle.textContent=signup?'Já tem uma conta? Entrar':'Ainda não tem conta? Solicitar acesso';
+  document.getElementById('password').autocomplete=signup?'new-password':'current-password';
+  status.textContent='';status.className='status';
+}
+toggle.onclick=()=>setMode(!signup);
 form.onsubmit=async e=>{e.preventDefault();status.className='status';status.textContent='Enviando…';submit.disabled=true;const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
  try{if(signup){const {error}=await db.auth.signUp({email,password});if(error)throw error;status.textContent='Solicitação enviada. Confirme seu e-mail, se solicitado, e aguarde sua aprovação.';}else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;const {data:{user}}=await db.auth.getUser();const {data:profile,error:profileError}=await db.from('profiles').select('approved').eq('id',user.id).single();if(profileError)throw profileError;if(!profile.approved){await db.auth.signOut();status.textContent='Conta pendente de aprovação.';return;}location.href='lancamentos.html';}}
  catch(err){status.classList.add('error');status.textContent=err.message||'Não foi possível concluir. Tente novamente.';}finally{submit.disabled=false;}};
-</script></body></html>
+</script>
+</body>
+</html>
